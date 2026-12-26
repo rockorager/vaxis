@@ -208,6 +208,8 @@ func (h textEditorEventHandler) HandleEvent(ctx EventContext, ev Event) EventRes
 		return h.handleKey(ctx, ev)
 	case Mouse:
 		return h.handleMouse(ev)
+	case PasteEvent:
+		return ctx.Invoke(InsertTextIntent(ev))
 	default:
 		return EventIgnored
 	}

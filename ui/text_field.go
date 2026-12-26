@@ -1,5 +1,7 @@
 package ui
 
+import "strings"
+
 // TextChangedCallback receives a text editing value change.
 type TextChangedCallback func(EventContext, string)
 
@@ -142,11 +144,11 @@ func textFieldMinWidth(w TextField, theme TextFieldTheme) int {
 }
 
 func charactersString(chars []Character) string {
-	out := ""
+	var out strings.Builder
 	for _, ch := range chars {
-		out += ch.Grapheme
+		out.WriteString(ch.Grapheme)
 	}
-	return out
+	return out.String()
 }
 
 func textFieldDisplayValue(value string, obscure bool) string {

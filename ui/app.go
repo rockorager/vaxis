@@ -2,6 +2,7 @@ package ui
 
 import (
 	"io"
+	"strings"
 	"time"
 
 	"go.rockorager.dev/vaxis"
@@ -31,6 +32,7 @@ type App struct {
 	setTitle                  func(string)
 	copyToClipboard           func(string)
 	notify                    func(string, string)
+	paste                     *strings.Builder
 	pendingFocus              []focusTarget
 	pendingFocusFallback      bool
 	pendingFocusFallbackIndex int
@@ -81,8 +83,25 @@ func (a *App) UpdateRoot(root Widget) {
 	a.build.UpdateRoot(a.rootWidget(root))
 }
 
-// Send dispatches ev through the widget tree.
+// Send dispatches ev through the widget tree. The events of a bracketed paste
+// are collected and dispatched as one PasteEvent.
 func (a *App) Send(ev Event) {
+	switch e := ev.(type) {
+	case vaxis.PasteStartEvent:
+		a.paste = &strings.Builder{}
+		return
+	case vaxis.PasteEndEvent:
+		if a.paste == nil {
+			return
+		}
+		ev = PasteEvent{Text: normalizePaste(a.paste.String())}
+		a.paste = nil
+	case Key:
+		if a.paste != nil && e.EventType == vaxis.EventPaste {
+			a.paste.WriteString(pastedKeyText(e))
+			return
+		}
+	}
 	if resize, ok := ev.(Resize); ok {
 		a.setResize(resize)
 	}
