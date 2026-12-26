@@ -1,5 +1,7 @@
 package ui
 
+import "go.rockorager.dev/vaxis"
+
 // Painter records terminal cells and cursor state for a frame.
 type Painter struct {
 	size   Size
@@ -85,10 +87,10 @@ func (p *Painter) DrawCell(pt Point, cell Cell) {
 	p.cells[pt.Y*p.size.Width+pt.X] = cell
 }
 
-// DrawText writes s at off using style.
+// DrawText writes s at off using style. Tabs are drawn as spaces.
 func (p *Painter) DrawText(off Offset, s string, style Style) {
 	x := off.X
-	for _, ch := range vaxisCharacters(s) {
+	for _, ch := range vaxis.Characters(s) {
 		pt := Point{X: x, Y: off.Y}
 		cell := Cell{Character: ch, Style: style}
 		if p.inBounds(pt) {

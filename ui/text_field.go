@@ -186,7 +186,12 @@ func textFieldSpans(chars []Character, selection TextSelection, cursor, scroll, 
 		if selection.IntersectsCell(TextCell{Text: ch.Grapheme, Position: pos}) {
 			cellStyle = selectionStyle
 		}
-		cells[left+i] = TextSpan{Text: ch.Grapheme, Style: cellStyle}
+		text := ch.Grapheme
+		if text == "\t" {
+			// The field gives every character one cell.
+			text = " "
+		}
+		cells[left+i] = TextSpan{Text: text, Style: cellStyle}
 	}
 	return coalesceTextSpans(cells)
 }

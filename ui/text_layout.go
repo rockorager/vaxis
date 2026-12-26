@@ -173,7 +173,7 @@ func LayoutText(spans []TextSpan, c Constraints, opts TextLayoutOptions) TextLay
 				flushWord()
 				if line.Width+ch.Width > maxWidth && line.Width > 0 {
 					flushLine(atom.end)
-				} else if line.Width+ch.Width <= maxWidth {
+				} else {
 					appendAtom(&line, atom)
 				}
 				continue

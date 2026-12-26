@@ -789,3 +789,33 @@ func TestTextAreaExternalReplacementResetsStaleHorizontalScroll(t *testing.T) {
 		t.Fatalf("replacement cursor = %#v ok=%v, want 2,0", cursor, ok)
 	}
 }
+
+func TestTextAreaTabIsOneCharacter(t *testing.T) {
+	h := &textAreaHarness{value: "a\tb"}
+	app := ui.NewApp(h)
+	size := ui.Size{Width: 30, Height: 3}
+	app.Pump(size)
+	app.Send(vaxis.Key{Keycode: vaxis.KeyRight})
+	app.Send(vaxis.Key{Keycode: vaxis.KeyRight})
+	app.Pump(size)
+
+	p := ui.NewPainter(size)
+	app.Paint(p)
+	cursor, ok := p.Cursor()
+	if !ok {
+		t.Fatal("expected a cursor")
+	}
+	if got := p.Cell(cursor.Col, cursor.Row).Grapheme; got != "b" {
+		t.Fatalf("cell under cursor = %q, want b", got)
+	}
+	for x := 0; x < size.Width; x++ {
+		if p.Cell(x, 0).Grapheme == "\t" {
+			t.Fatalf("cell %d holds a raw tab", x)
+		}
+	}
+
+	app.Send(vaxis.Key{Keycode: vaxis.KeyBackspace})
+	if h.value != "ab" {
+		t.Fatalf("value after backspace = %q, want ab", h.value)
+	}
+}

@@ -1,11 +1,13 @@
 package ui
 
+import "go.rockorager.dev/vaxis"
+
 // LayoutContext carries helpers available while measuring and laying out render objects.
 type LayoutContext struct{}
 
 // Characters splits s into terminal-width grapheme characters.
 func (LayoutContext) Characters(s string) []Character {
-	return vaxisCharacters(s)
+	return vaxis.Characters(s)
 }
 
 // MeasureText returns the terminal cell size needed to draw s on one line.

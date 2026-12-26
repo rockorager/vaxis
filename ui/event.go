@@ -1,6 +1,10 @@
 package ui
 
-import "io"
+import (
+	"io"
+
+	"go.rockorager.dev/vaxis"
+)
 
 // EventPhase identifies where an event is in capture, target, and bubble dispatch.
 type EventPhase int
@@ -117,7 +121,7 @@ func (c EventContext) encodeAppendText(spans []TextSpan) string {
 	spans = themedSpans(ctx, spans)
 	var cells []Cell
 	for _, span := range spans {
-		for _, char := range vaxisCharacters(span.Text) {
+		for _, char := range vaxis.Characters(span.Text) {
 			cells = append(cells, Cell{Character: char, Style: span.Style})
 		}
 	}
