@@ -108,6 +108,14 @@ func (b vaxisBackend) Notify(title, body string) {
 	b.vx.Notify(title, body)
 }
 
+func (b vaxisBackend) Suspend() error {
+	return b.vx.Suspend()
+}
+
+func (b vaxisBackend) Resume() error {
+	return b.vx.Resume()
+}
+
 func (b vaxisBackend) Close() error {
 	b.vx.Close()
 	return nil

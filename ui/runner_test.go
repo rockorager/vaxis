@@ -23,6 +23,8 @@ type fakeBackend struct {
 	appends     bytes.Buffer
 	regionRows  int
 	renderErr   error
+	calls       []string
+	resumeErr   error
 }
 
 type notice struct {
@@ -75,6 +77,16 @@ func (b *fakeBackend) CopyToClipboard(text string) {
 
 func (b *fakeBackend) Notify(title, body string) {
 	b.notices = append(b.notices, notice{title: title, body: body})
+}
+
+func (b *fakeBackend) Suspend() error {
+	b.calls = append(b.calls, "suspend")
+	return nil
+}
+
+func (b *fakeBackend) Resume() error {
+	b.calls = append(b.calls, "resume")
+	return b.resumeErr
 }
 
 func (b *fakeBackend) Append(p []byte) {
@@ -423,5 +435,42 @@ func TestRunnerEventContextEffectsUseBackend(t *testing.T) {
 	}
 	if len(backend.notices) != 1 || backend.notices[0] != (notice{title: "Notice", body: "body"}) {
 		t.Fatalf("notices = %#v, want Notice/body", backend.notices)
+	}
+}
+
+func TestRunnerSuspendAndResumeUseBackendAndRedraw(t *testing.T) {
+	now := time.Unix(10, 0)
+	backend := newFakeBackend(ui.Size{Width: 20, Height: 1})
+	var resumeErr error
+	runner := ui.NewRunner(ui.NewApp(ui.Button{
+		Label: "edit",
+		OnPressed: func(ctx ui.EventContext) {
+			if err := ctx.Suspend(); err != nil {
+				t.Error(err)
+			}
+			backend.calls = append(backend.calls, "child")
+			resumeErr = ctx.Resume()
+		},
+	}), backend, ui.NewFrameScheduler(time.Second/60))
+	runner.Start(now)
+	if err := runner.HandleFrame(now); err != nil {
+		t.Fatal(err)
+	}
+
+	runner.HandleEvent(vaxis.Key{Keycode: vaxis.KeyEnter}, now)
+	if got := strings.Join(backend.calls, " "); got != "suspend child resume" {
+		t.Fatalf("calls = %q, want suspend child resume", got)
+	}
+	if resumeErr != nil {
+		t.Fatal(resumeErr)
+	}
+	if _, ok := runner.NextFrame(); !ok {
+		t.Fatal("Resume should schedule a frame")
+	}
+
+	backend.resumeErr = errors.New("no terminal")
+	runner.HandleEvent(vaxis.Key{Keycode: vaxis.KeyEnter}, now)
+	if !errors.Is(resumeErr, backend.resumeErr) {
+		t.Fatalf("Resume error = %v, want %v", resumeErr, backend.resumeErr)
 	}
 }

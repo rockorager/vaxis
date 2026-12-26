@@ -241,6 +241,32 @@ func (c EventContext) Notify(title, body string) {
 	c.app.notify(title, body)
 }
 
+// Suspend restores the terminal to its original state and stops reading input,
+// so another program can use the terminal. Frames are not drawn until Resume.
+// To run a program such as an editor, call Suspend, run the program, and call
+// Resume from the same event handler:
+//
+//	if err := ctx.Suspend(); err != nil {
+//		// The terminal is still in use by the app.
+//	}
+//	editErr := editor.Run()
+//	resumeErr := ctx.Resume()
+//
+// Handlers run on the UI event loop, so the app processes no events until the
+// handler returns. Call Suspend and Resume only from the UI event loop.
+func (c EventContext) Suspend() error {
+	return c.app.suspend()
+}
+
+// Resume takes the terminal back after Suspend and requests a frame.
+func (c EventContext) Resume() error {
+	if err := c.app.resume(); err != nil {
+		return err
+	}
+	c.app.RequestFrame()
+	return nil
+}
+
 // CopyToClipboard asks the backend to place text on the clipboard.
 func (c EventContext) CopyToClipboard(text string) {
 	c.Copy(text)

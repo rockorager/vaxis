@@ -33,6 +33,13 @@ func NewRunner(app *App, backend Backend, scheduler *FrameScheduler) *Runner {
 	if b, ok := backend.(interface{ Notify(string, string) }); ok {
 		app.notify = b.Notify
 	}
+	if b, ok := backend.(interface {
+		Suspend() error
+		Resume() error
+	}); ok {
+		app.suspend = b.Suspend
+		app.resume = b.Resume
+	}
 	return &Runner{app: app, backend: backend, scheduler: scheduler, profile: &profileStore{}, options: app.options}
 }
 

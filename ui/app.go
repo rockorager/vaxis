@@ -32,6 +32,8 @@ type App struct {
 	setTitle                  func(string)
 	copyToClipboard           func(string)
 	notify                    func(string, string)
+	suspend                   func() error
+	resume                    func() error
 	paste                     *strings.Builder
 	pendingFocus              []focusTarget
 	pendingFocusFallback      bool
@@ -72,6 +74,8 @@ func NewApp(root Widget, opts ...Option) *App {
 	app.setTitle = func(string) {}
 	app.copyToClipboard = func(string) {}
 	app.notify = func(string, string) {}
+	app.suspend = func() error { return nil }
+	app.resume = func() error { return nil }
 	owner.app = app
 	owner.Mount(app.rootWidget(root))
 	return app
